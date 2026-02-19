@@ -1,0 +1,147 @@
+{% extends 'customer/base.html' %}
+
+{% block content %}
+<div class="congtainer mt-5">
+    <div class="row justify-content-center mt-1">
+        <div class="col-md-5 col-sm-12  p-4 text-center">
+            <h1>Order Submitted</h1>
+            <p>You should receive a confirmation email soon.</p>
+            <a href="{% url 'base' %}">Go to home page</a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5 col-sm-12 text-center">
+            <h3 class="pb-3">Order summury:</h3>
+            <div>
+              {% for item in items.all %}
+                <p> {{ item.name }} <span class="pl-3"> {{ item.price }} </span></p>  
+              {% endfor %}
+            </div>
+            <p class="font-weight-bold pt-4"> Total: ksh{{ price }}</p>        
+        </div>
+    </div>
+
+     <div class="row justify-content-center pb-2">
+        <div class="col-md-6 text-center">
+            <h3> Pay now or Pay cash when delivered</h3>
+        </div>
+     </div>
+      <div class="row justify-content-center pb-5 pt-5">
+        <div class="col-md-6 text-center">
+            <div id="paypal-button"></div>
+        </div>
+      </div>
+     
+</div>
+
+<script src="https://www.paypalobjects.com/api/checkout.js"></script>
+
+<script>
+
+  function getCookie( name ) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !=='') {
+        const cookies = document.cookie.split(';');
+        for (let i =0; i < cookies.length; i++){
+            const cookie = cookie[i].trim();
+            // Does the cookie begin with the name we want?
+            if(cookie.substring(0, name.length + 1) === (name +'=')){
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1
+
+));
+        break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+</script>
+
+<script>
+  paypal.Button.render({
+
+    // Configure environment
+
+    env: 'sandbox',
+
+    client: {
+
+      sandbox: 'AVft7SaTf-GGwVd0i6dBoxI4Nj5HtqlrkDry4CtB437UdwxWy5rFaYMH2dbrZaOAzlf5rKsE6JbufxeC',
+
+      production: 'demo_production_client_id'
+
+    },
+
+    // Customize button (optional)
+
+    locale: 'en_US',
+
+    style: {
+
+      size: 'large',
+
+      color: 'blue',
+
+      shape: 'rect',
+
+    },
+
+
+    // Enable Pay Now checkout flow (optional)
+
+    commit: true,
+
+
+    // Set up a payment
+
+    payment: function(data, actions) {
+
+      return actions.payment.create({
+
+        transactions: [{
+
+          amount: {
+
+            total: '{{ price }}',
+
+            currency: 'USD'
+
+          }
+
+        }]
+
+      });
+
+    },
+
+    // Execute the payment
+
+    onAuthorize: function(data, actions) {
+
+      return actions.payment.execute().then(function() {
+
+        // Show a confirmation message to the buyer
+
+        $.ajax({
+            type: 'POST',
+            url:"{% url 'order-confirmation' pk %}",
+            beforeSend: function(request){
+              request.setRequestHeader('X-CSRFToken', csrftoken)
+            },
+            data: JSON.stringify({'isPaid': true}),
+            success: function(data){
+              window.location.href = '/payment-confirmation/'
+            }
+        })
+
+      });
+
+    }
+
+  }, '#paypal-button');
+
+
+</script>
+{% endblock content %}

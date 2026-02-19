@@ -1,0 +1,30 @@
+{% extends 'customer/base.html' %}
+
+{% block content %}
+<div class="congtainer mt-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-8 col-sm-19 offset-md-1 p-4 text-center">
+            
+            <div class ="slide"><h1>Online Food Delivery Services!!..we deliver in mins🥪</h1></div>
+
+            <style>
+                .slide {
+                animation: slide-in 8s linear infinite;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+                @keyframes slide-in {
+                0% { transform: translateX(50%); }
+                100% { transform: translateX(-100%); }
+            }
+                </style>
+        </div>
+    </div>
+    <div class="row justify-content-center mt-1">
+        <div class="card col-md-10 col-sm-12 offset-md-1 p-4 text-center">
+            <h2>Place an Order🥞🍮🐟🥪</h2>
+            <a href="{% url 'order' %}" class="btn btn-outline-primary">Order now!</a>
+        </div>
+    </div>
+</div>
+{% endblock content %}
